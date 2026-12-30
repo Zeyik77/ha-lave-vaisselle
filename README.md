@@ -34,7 +34,7 @@ Tout se règle sur la carte, derrière la roue crantée. Toute personne qui a ac
 
 ## Fonctionnement
 
-- **Tablettes** : une par lavage. Un prérinçage, un entretien de la machine ou un lavage arrêté dans les 5 premières minutes n'en retire pas.
+- **Tablettes** : une par lavage, à corriger ou compléter dans les réglages de la carte. Un prérinçage, un entretien de la machine ou un lavage arrêté dans les 5 premières minutes n'en retire pas.
 - **Démarrage** : l'appareil est allumé si besoin, puis le programme est lancé. Le démarrage à distance doit être autorisé sur l'appareil. Les options (séchage renforcé, demi-charge…) ne sont pas envoyées.
 - **Coupure de Home Connect** : le lavage reste suivi. Sans nouvelles 30 min après la fin prévue, il est considéré comme terminé.
 - **Sel et rinçage** : Home Connect laisse ces capteurs désactivés. Un bouton dans les réglages les active.

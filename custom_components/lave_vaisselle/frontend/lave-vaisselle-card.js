@@ -1,5 +1,5 @@
 /* Carte Lave-vaisselle, servie par l'intégration lave_vaisselle. */
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const DOMAIN = "lave_vaisselle";
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -57,7 +57,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .bar{height:4px;background:var(--tint)}
 .halo{fill:none;stroke:var(--ink);stroke-opacity:.12}.far{stroke-opacity:.07}.seg{fill:none;stroke:var(--pale);stroke-width:3;stroke-opacity:.2}.seg.on{stroke-opacity:1}
 .box{fill:var(--tint);stroke:var(--pale);stroke-width:1.3}.ink{fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.drop{fill:#fff}
-.tabs{display:flex;padding:0 8px;border-bottom:1px solid var(--line)}.tabs button{flex:1;min-height:44px;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}.tabs em{font-style:normal;font-size:13px;margin-left:5px;font-variant-numeric:tabular-nums}.tabs .hot em{color:color-mix(in srgb,#ff9800 85%,var(--ink));font-weight:600}
+.tabs{display:flex;padding:0 8px;border-bottom:1px solid var(--line)}.tabs button{flex:1;min-height:44px;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}.tabs em{font-style:normal;font-size:13px;margin-left:5px;font-variant-numeric:tabular-nums}.tabs .hot em{color:color-mix(in srgb,#f44336 75%,var(--ink));font-weight:600}
 .tabs .gear{flex:0 0 52px;display:grid;place-items:center}.gear svg{width:22px;height:22px}.tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--accent)}.tabs button[aria-selected=true] em{font-weight:400}
 .body{padding:14px 16px 16px;display:grid;gap:14px}
 .ghost,.go{min-height:48px;padding:6px 14px;border-radius:12px;background:var(--soft)}.go{background:#1976d2;color:#fff;font-weight:600}.stop{background:color-mix(in srgb,#f44336 18%,transparent)}.stop.sure{background:#d32f2f;color:#fff;font-weight:600}button:disabled{opacity:.5;cursor:default}.duo{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
@@ -230,11 +230,9 @@ class LaveVaisselleCard extends HTMLElement {
     this._put("head", this._head(a, stage));
     if (this._config.compact) { this._put("tabs", ""); return body(""); }
     const tab = this._tab ?? "lavage";
-    const low = this._stock <= Math.max(this._opt("low_first"), this._opt("low_second"));
     const button = (id, label, cls = "", more = "") => `<button role="tab" class="${cls}" data-do="tab" data-arg="${id}" aria-selected="${tab === id}"${more}>${label}</button>`;
-    this._put("tabs", `<div class="tabs" role="tablist">${button("lavage", "Lavage")}${button("tablettes", `Tablettes<em>${this._stock}</em>`, low ? "hot" : "")}${button("reglages", GEAR, "gear", ' aria-label="Réglages"')}</div>`);
+    this._put("tabs", `<div class="tabs" role="tablist">${button("lavage", "Lavage")}${button("reglages", GEAR, "gear", ' aria-label="Réglages"')}</div>`);
     if (tab === "reglages") return body(this._settings(a));
-    if (tab === "tablettes") return body(this._tablets(a));
     body(this._care(a) + this._controls(a, stage) + this._facts(a) + this._month(a));
   }
 
@@ -262,7 +260,13 @@ class LaveVaisselleCard extends HTMLElement {
     return text(stage === "arret" ? "Éteint" : "Prêt", "Lave-vaisselle");
   }
 
-  _care(a) { return a.care.length ? `<div class="warn">${a.care.map((t) => `<div>${esc(t)}</div>`).join("")}</div>` : ""; }
+  // Uniquement ce qui demande une action : entretien, et tablettes sous le premier seuil.
+  _care(a) {
+    const n = this._stock;
+    const low = n <= Math.max(this._opt("low_first"), this._opt("low_second"));
+    const lines = [...a.care, ...(low ? [n ? `Il reste ${plural(n, "tablette")}` : "Plus de tablettes"] : [])];
+    return lines.length ? `<div class="warn">${lines.map((t) => `<div>${esc(t)}</div>`).join("")}</div>` : "";
+  }
 
   _controls(a, stage) {
     const has = (name) => a.entities[name];
@@ -311,14 +315,14 @@ class LaveVaisselleCard extends HTMLElement {
     const chosen = this._opt("notify");
     const phones = [...new Set([...Object.keys(this._hass.services?.notify ?? {}).filter((s) => s.startsWith("mobile_app_")).map((s) => `notify.${s}`), ...chosen])].sort();
     const label = (p) => { const s = p.replace(/^notify\.(mobile_app_)?/, "").replaceAll("_", " "); return s.replace(/^iphone/i, "iPhone").replace(/^ipad/i, "iPad").replace(/ (\p{L})/gu, (m) => m.toUpperCase()).replace(/^\p{Ll}(?!P(?:hone|ad))/u, (m) => m.toUpperCase()); };
-    return `<div class="set"><h3>Notifications</h3>
+    return `<div class="set"><h3>Tablettes</h3>${this._tablets(a)}${step("pack", "Tablettes par paquet", 1)}${step("low_first", "Prévenir à", 1, "Jamais")}${step("low_second", "Puis à", 1, "Jamais")}</div>
+      <div class="set"><h3>Notifications</h3>
       ${option("finished", "Programme terminé")}
       ${option("reminder", "Rappel du soir", "S'il ne tourne pas, avec un bouton pour le démarrer")}
       ${this._opt("reminder") ? `<label>Heure du rappel<input class="field" type="time" required value="${esc(this._opt("reminder_time"))}"></label>` : ""}
       ${option("problem", "Pause oubliée ou panne", "Après 15 min de pause")}
       ${option("care", "Sel, rinçage et entretien")}
       ${a.care_disabled ? `<p class="note">${plural(a.care_disabled, "capteur")} d'entretien ${a.care_disabled > 1 ? "sont désactivés" : "est désactivé"} dans Home Connect.</p><button class="ghost" data-do="care">Activer</button>` : ""}</div>
-      <div class="set"><h3>Tablettes</h3>${step("low_first", "Prévenir à", 1, "Jamais")}${step("low_second", "Puis à", 1, "Jamais")}${step("pack", "Tablettes par paquet", 1)}</div>
       <div class="set"><h3>Téléphones</h3>${phones.map((p) => toggle(`data-phone="${esc(p)}"`, chosen.includes(p), esc(label(p)))).join("") || '<p class="note">Aucun téléphone avec l\'application Home Assistant.</p>'}
       ${chosen.length ? '<button class="ghost" data-do="test">Envoyer un essai</button>' : ""}</div>`;
   }

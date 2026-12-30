@@ -1,5 +1,9 @@
 # Versions
 
+## 1.0.1
+
+- Carte : le compte des tablettes, l'ajout d'un paquet et les seuils sont réunis dans les réglages. Un avertissement s'affiche sous le premier seuil.
+
 ## 1.0.0
 
 Première version.
