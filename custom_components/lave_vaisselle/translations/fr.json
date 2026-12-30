@@ -1,0 +1,141 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lave-vaisselle",
+        "description": "Vérifie le nombre de tablettes et choisis les téléphones à prévenir. Tout le reste se règle sur la carte, derrière sa roue crantée.",
+        "data": {
+          "device": "Appareil Home Connect",
+          "stock": "Tablettes restantes",
+          "notify": "Téléphones à prévenir"
+        }
+      }
+    },
+    "abort": {
+      "no_dishwasher": "Aucun lave-vaisselle trouvé. Ajoute d'abord l'intégration Home Connect de Home Assistant.",
+      "single_instance_allowed": "Déjà installée."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "stage": {
+        "name": "Étape",
+        "state": {
+          "indisponible": "Ne répond pas",
+          "arret": "Éteint",
+          "pret": "Prêt",
+          "differe": "Départ différé",
+          "lavage": "Lavage en cours",
+          "pause": "En pause",
+          "probleme": "Arrêté",
+          "termine": "Terminé"
+        }
+      }
+    },
+    "number": {
+      "tablets": {
+        "name": "Tablettes"
+      }
+    },
+    "button": {
+      "start": {
+        "name": "Démarrer"
+      },
+      "test": {
+        "name": "Tester la notification"
+      }
+    }
+  },
+  "services": {
+    "configure": {
+      "name": "Régler",
+      "description": "Change un ou plusieurs réglages. La carte s'en sert.",
+      "fields": {
+        "notify": {
+          "name": "Téléphones",
+          "description": "Services de notification à prévenir."
+        },
+        "finished": {
+          "name": "Fin du programme",
+          "description": "Prévenir à la fin."
+        },
+        "reminder": {
+          "name": "Rappel du soir",
+          "description": "Proposer de démarrer s'il ne tourne pas."
+        },
+        "reminder_time": {
+          "name": "Heure du rappel",
+          "description": "Heure du rappel du soir."
+        },
+        "problem": {
+          "name": "Pause ou panne",
+          "description": "Prévenir s'il reste arrêté."
+        },
+        "care": {
+          "name": "Sel et rinçage",
+          "description": "Prévenir quand l'appareil les réclame."
+        },
+        "low_first": {
+          "name": "Premier seuil",
+          "description": "Nombre de tablettes, 0 pour ne pas prévenir."
+        },
+        "low_second": {
+          "name": "Second seuil",
+          "description": "Nombre de tablettes, 0 pour ne pas prévenir."
+        },
+        "pack": {
+          "name": "Paquet",
+          "description": "Nombre de tablettes par paquet."
+        },
+        "program": {
+          "name": "Programme",
+          "description": "Programme à lancer, vide pour celui choisi sur l'appareil."
+        }
+      }
+    },
+    "start": {
+      "name": "Démarrer",
+      "description": "Allume l'appareil si besoin, puis lance un programme.",
+      "fields": {
+        "program": {
+          "name": "Programme",
+          "description": "Vide pour le programme habituel."
+        }
+      }
+    },
+    "pause": {
+      "name": "Mettre en pause",
+      "description": "Met le programme en pause."
+    },
+    "resume": {
+      "name": "Reprendre",
+      "description": "Reprend le programme."
+    },
+    "stop": {
+      "name": "Arrêter",
+      "description": "Arrête le programme."
+    },
+    "set_tablets": {
+      "name": "Corriger les tablettes",
+      "description": "Fixe le nombre de tablettes restantes.",
+      "fields": {
+        "value": {
+          "name": "Nombre",
+          "description": "Tablettes restantes."
+        }
+      }
+    },
+    "add_pack": {
+      "name": "Ajouter un paquet",
+      "description": "Ajoute un paquet de tablettes."
+    },
+    "enable_care": {
+      "name": "Activer sel et rinçage",
+      "description": "Active les capteurs d'entretien désactivés dans Home Connect."
+    },
+    "test": {
+      "name": "Tester la notification",
+      "description": "Envoie une notification d'essai."
+    }
+  }
+}

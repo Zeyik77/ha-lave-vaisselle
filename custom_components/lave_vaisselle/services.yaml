@@ -1,0 +1,40 @@
+configure:
+  fields:
+    notify:
+      selector:
+        text:
+          multiple: true
+    finished: &yes_no
+      selector:
+        boolean:
+    reminder: *yes_no
+    reminder_time:
+      selector:
+        time:
+    problem: *yes_no
+    care: *yes_no
+    low_first: &tablets
+      selector:
+        number: {min: 0, max: 200, mode: box}
+    low_second: *tablets
+    pack:
+      selector:
+        number: {min: 1, max: 300, mode: box}
+    program: &text
+      selector:
+        text:
+start:
+  fields:
+    program: *text
+pause:
+resume:
+stop:
+set_tablets:
+  fields:
+    value:
+      required: true
+      selector:
+        number: {min: 0, max: 999, mode: box}
+add_pack:
+enable_care:
+test:

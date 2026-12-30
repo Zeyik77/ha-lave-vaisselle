@@ -1,0 +1,24 @@
+{
+  "domain": "lave_vaisselle",
+  "name": "Lave-vaisselle",
+  "after_dependencies": [
+    "frontend",
+    "home_connect",
+    "lovelace",
+    "mobile_app"
+  ],
+  "codeowners": [
+    "@Zeyik77"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http"
+  ],
+  "documentation": "https://github.com/Zeyik77/ha-lave-vaisselle",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Zeyik77/ha-lave-vaisselle/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

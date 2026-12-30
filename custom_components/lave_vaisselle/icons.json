@@ -1,0 +1,56 @@
+{
+  "entity": {
+    "sensor": {
+      "stage": {
+        "default": "mdi:dishwasher",
+        "state": {
+          "arret": "mdi:dishwasher-off",
+          "indisponible": "mdi:dishwasher-off",
+          "probleme": "mdi:dishwasher-alert"
+        }
+      }
+    },
+    "number": {
+      "tablets": {
+        "default": "mdi:pill-multiple"
+      }
+    },
+    "button": {
+      "start": {
+        "default": "mdi:play"
+      },
+      "test": {
+        "default": "mdi:bell-ring-outline"
+      }
+    }
+  },
+  "services": {
+    "configure": {
+      "service": "mdi:cog"
+    },
+    "start": {
+      "service": "mdi:play"
+    },
+    "pause": {
+      "service": "mdi:pause"
+    },
+    "resume": {
+      "service": "mdi:play-pause"
+    },
+    "stop": {
+      "service": "mdi:stop"
+    },
+    "set_tablets": {
+      "service": "mdi:counter"
+    },
+    "add_pack": {
+      "service": "mdi:package-variant-closed-plus"
+    },
+    "enable_care": {
+      "service": "mdi:shaker-outline"
+    },
+    "test": {
+      "service": "mdi:bell-ring-outline"
+    }
+  }
+}

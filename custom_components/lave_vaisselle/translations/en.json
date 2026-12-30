@@ -1,0 +1,141 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dishwasher",
+        "description": "Check the tablet count and pick the phones. Everything else is set on the card.",
+        "data": {
+          "device": "Home Connect appliance",
+          "stock": "Tablets left",
+          "notify": "Phones to notify"
+        }
+      }
+    },
+    "abort": {
+      "no_dishwasher": "No dishwasher found. Add the Home Connect integration first.",
+      "single_instance_allowed": "Already installed."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "stage": {
+        "name": "Stage",
+        "state": {
+          "indisponible": "Not responding",
+          "arret": "Off",
+          "pret": "Ready",
+          "differe": "Delayed start",
+          "lavage": "Washing",
+          "pause": "Paused",
+          "probleme": "Stopped",
+          "termine": "Finished"
+        }
+      }
+    },
+    "number": {
+      "tablets": {
+        "name": "Tablets"
+      }
+    },
+    "button": {
+      "start": {
+        "name": "Start"
+      },
+      "test": {
+        "name": "Test notification"
+      }
+    }
+  },
+  "services": {
+    "configure": {
+      "name": "Configure",
+      "description": "Changes settings. Used by the card.",
+      "fields": {
+        "notify": {
+          "name": "Phones",
+          "description": "Notification services."
+        },
+        "finished": {
+          "name": "Program finished",
+          "description": "Notify at the end."
+        },
+        "reminder": {
+          "name": "Evening reminder",
+          "description": "Offer to start when idle."
+        },
+        "reminder_time": {
+          "name": "Reminder time",
+          "description": "Time of the evening reminder."
+        },
+        "problem": {
+          "name": "Pause or fault",
+          "description": "Notify when it stays stopped."
+        },
+        "care": {
+          "name": "Salt and rinse aid",
+          "description": "Notify when needed."
+        },
+        "low_first": {
+          "name": "First threshold",
+          "description": "Tablets, 0 for never."
+        },
+        "low_second": {
+          "name": "Second threshold",
+          "description": "Tablets, 0 for never."
+        },
+        "pack": {
+          "name": "Pack",
+          "description": "Tablets per pack."
+        },
+        "program": {
+          "name": "Program",
+          "description": "Program to start, empty for the one selected on the appliance."
+        }
+      }
+    },
+    "start": {
+      "name": "Start",
+      "description": "Turns the appliance on if needed, then starts a program.",
+      "fields": {
+        "program": {
+          "name": "Program",
+          "description": "Empty for the usual program."
+        }
+      }
+    },
+    "pause": {
+      "name": "Pause",
+      "description": "Pauses the program."
+    },
+    "resume": {
+      "name": "Resume",
+      "description": "Resumes the program."
+    },
+    "stop": {
+      "name": "Stop",
+      "description": "Stops the program."
+    },
+    "set_tablets": {
+      "name": "Set tablets",
+      "description": "Sets the number of tablets left.",
+      "fields": {
+        "value": {
+          "name": "Count",
+          "description": "Tablets left."
+        }
+      }
+    },
+    "add_pack": {
+      "name": "Add a pack",
+      "description": "Adds a pack of tablets."
+    },
+    "enable_care": {
+      "name": "Enable salt and rinse aid",
+      "description": "Enables the care sensors disabled in Home Connect."
+    },
+    "test": {
+      "name": "Test notification",
+      "description": "Sends a test notification."
+    }
+  }
+}
