@@ -46,10 +46,17 @@ class Machine:
         self.refuse = None
         self.dead = False
         self.default = ECO
+        self.offers, self.options = {ECO: ("half_load", "extra_dry"), FAST: ("extra_dry",)}, {}
 
     def set(self, name, value, **attributes):
         old = self.hass.states.get(E[name])
         self.hass.states.async_set(E[name], value, attributes or (old.attributes if old else {}))
+
+    def show(self, program):
+        """Seules les options du programme choisi sont disponibles."""
+        self.set("selected", program)
+        for name, entity_id in self.options.items():
+            self.hass.states.async_set(entity_id, "off" if name in self.offers.get(program, ()) else "unavailable")
 
     async def go(self, **values):
         for name, value in values.items():
@@ -115,6 +122,9 @@ async def m(hass, freezer, monkeypatch):
         add(entity_id, KEYS[name])
     machine.salt = add("sensor.lave_vaisselle_sel", "Dishcare.Dishwasher.Event.SaltLack",
                        disabled_by=er.RegistryEntryDisabler.INTEGRATION).entity_id
+    for key, name in (("HalfLoad", "half_load"), ("ExtraDry", "extra_dry")):
+        machine.options[name] = add(f"switch.lave_vaisselle_{name}", f"Dishcare.Dishwasher.Option.{key}").entity_id
+        hass.states.async_set(machine.options[name], "unavailable")
     machine.device, machine.hc = device.id, hc
     machine.set("active", "unknown", options=[ECO, FAST, RINSE])
     machine.set("selected", ECO, options=[ECO, FAST, RINSE])
@@ -127,9 +137,13 @@ async def m(hass, freezer, monkeypatch):
         machine.calls.append("on")
         machine.set("power", "on")
         machine.set("operation", "ready")
-        machine.set("selected", machine.default)
+        machine.show(machine.default)
 
     async def select(call):
+        if call.data["entity_id"] == E["selected"]:
+            machine.calls.append(("selected", call.data["option"]))
+            machine.show(call.data["option"])
+            return
         machine.calls.append(call.data["option"])
         if machine.refuse:
             raise HomeAssistantError(machine.refuse)
@@ -137,6 +151,16 @@ async def m(hass, freezer, monkeypatch):
             machine.set("active", call.data["option"])
             machine.set("finish", (dt_util.utcnow() + timedelta(minutes=100)).isoformat())
             machine.set("operation", "run")
+
+    async def start_with(call):
+        data = dict(call.data)
+        assert data.pop("device_id") == machine.device and data.pop("affects_to") == "active_program"
+        program = data.pop("program")
+        machine.calls.append((program, {k.removeprefix("dishcare_dishwasher_option_"): v for k, v in data.items()}))
+        machine.set("active", program)
+        machine.set("operation", "run")
+
+    hass.services.async_register("home_connect", "set_program_and_options", start_with)
 
     def pressed(event):  # le vrai service existe dès que l'intégration a créé ses propres boutons
         if event.data["domain"] == "button":
@@ -387,6 +411,62 @@ async def test_start_choices(m):
     await m.lose()
     with pytest.raises(ServiceValidationError, match="ne répond pas"):
         await call(m, "start")
+
+
+def options(m, program):
+    return {o: on for o, _, on in m.hass.states.get(S).attributes["options"][program]}
+
+
+async def test_wash_options(m):
+    await setup(m)
+    assert options(m, ECO) == {"half_load": False, "extra_dry": False}
+    await call(m, "set_option", program=ECO, option="half_load", value=True)
+    assert options(m, ECO)["half_load"] and not options(m, FAST)["half_load"]
+    await m.until(21, 30)
+    assert m.sent[-1]["message"].endswith("Programme : Éco 50 °C, demi-charge.")
+    await m.tap()
+    assert m.calls == ["on", (ECO, {"half_load": True})]
+    assert m.stage == "lavage"
+
+
+async def test_option_not_offered(m):
+    """Option choisie appareil éteint, refusée par le programme : lancer sans elle et le dire."""
+    await setup(m)
+    await call(m, "configure", program=FAST)
+    for option in ("half_load", "extra_dry"):
+        await call(m, "set_option", program=FAST, option=option, value=True)
+    await call(m, "start")
+    assert m.calls == ["on", ("selected", FAST), (FAST, {"extra_dry": True})]
+    assert "Lancé sans demi-charge" in m.sent[-1]["message"]
+    assert options(m, FAST) == {"extra_dry": True}
+
+
+async def test_options_learnt_when_on(m):
+    await setup(m)
+    m.show(ECO)
+    await m.go(operation="ready", power="on")
+    await call(m, "configure", program=FAST)
+    assert m.calls == [("selected", FAST)]
+    await m.wait(1)
+    assert options(m, FAST) == {"extra_dry": False}
+    m.hass.states.async_set(m.options["extra_dry"], "on")  # réglée sur l'appareil
+    await m.hass.async_block_till_done()
+    assert options(m, FAST) == {"extra_dry": True}
+    await call(m, "set_option", program=FAST, option="extra_dry", value=False)
+    await call(m, "start")
+    assert m.calls[-1] == (FAST, {"extra_dry": False})
+    with pytest.raises(vol.Invalid):
+        await call(m, "set_option", program=FAST, option="autre", value=True)
+
+
+async def test_emptied(m):
+    await setup(m)
+    await m.run()
+    await m.go(door="open")  # s'ouvre seule pour sécher
+    await m.finish()
+    assert m.stage == "termine"
+    await call(m, "emptied")
+    assert m.stage == "arret" and m.sent[-1]["message"] == "clear_notification"
 
 
 async def test_pause_and_problem(m):

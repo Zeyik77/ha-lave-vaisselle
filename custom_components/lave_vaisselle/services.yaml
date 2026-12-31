@@ -35,6 +35,18 @@ set_tablets:
       required: true
       selector:
         number: {min: 0, max: 999, mode: box}
+set_option:
+  fields:
+    program: &required_text
+      required: true
+      selector:
+        text:
+    option: *required_text
+    value:
+      required: true
+      selector:
+        boolean:
+emptied:
 add_pack:
 enable_care:
 test:

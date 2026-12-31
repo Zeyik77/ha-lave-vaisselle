@@ -11,7 +11,7 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
-from .const import CARE, DISHWASHER, KEYS
+from .const import CARE, DISHWASHER, KEYS, OPTIONS
 
 HOME_CONNECT = "home_connect"
 _UNKNOWN = ("unavailable", "unknown", "")
@@ -36,13 +36,16 @@ class Appliance:
         self.hass, self.device_id = hass, device_id
         self.entities: dict[str, str] = {}
         self.care: dict[str, str] = {}
+        self.options: dict[str, str] = {}  # options de lavage de l'appareil, tous programmes confondus
+        self.option_names: dict[str, str] = {}
         self.disabled: list[str] = []  # capteurs d'entretien désactivés dans Home Connect
         self.names: dict[str, str] = {}
 
     def resolve(self) -> None:
         """Retrouve les entités, quel que soit leur nom."""
         registry = er.async_get(self.hass)
-        self.entities, self.care, self.disabled = {}, {}, []
+        self.entities, self.care, self.options, self.disabled = {}, {}, {}, []
+        found = {}
         entries = er.async_entries_for_device(registry, self.device_id, include_disabled_entities=True)
         for entry in entries:
             if entry.platform != HOME_CONNECT:
@@ -50,12 +53,16 @@ class Appliance:
             for name, key in KEYS.items():
                 if entry.unique_id.endswith(f"-{key}") and not entry.disabled_by:
                     self.entities[name] = entry.entity_id
+            for key, name in OPTIONS.items():
+                if entry.unique_id.endswith(f"-{key}") and not entry.disabled_by:
+                    found[name] = entry.entity_id
             for key in CARE:
                 if entry.unique_id.endswith(f"-{key}"):
                     if entry.disabled_by:
                         self.disabled.append(entry.entity_id)
                     else:
                         self.care[key] = entry.entity_id
+        self.options = {name: found[name] for name in OPTIONS.values() if name in found}
         if "power" not in self.entities:
             # Interrupteur désactivé ou absent : celui d'une autre intégration, pour le même appareil, convient.
             device = dr.async_get(self.hass).async_get(self.device_id)
@@ -77,6 +84,10 @@ class Appliance:
         texts = await async_get_translations(self.hass, self.hass.config.language, "entity", {HOME_CONNECT})
         prefix = f"component.{HOME_CONNECT}.entity.select.selected_program.state."
         self.names = {k.removeprefix(prefix): v for k, v in texts.items() if k.startswith(prefix)}
+        self.option_names = {
+            name: texts.get(f"component.{HOME_CONNECT}.entity.switch.{name}.name", name.replace("_", " ").capitalize())
+            for name in OPTIONS.values()
+        }
 
     # --- lecture ------------------------------------------------------------------------------------------------
 
@@ -122,6 +133,11 @@ class Appliance:
             return ""
         return self.names.get(program) or program.removeprefix("dishcare_dishwasher_program_").replace("_", " ").capitalize()
 
+    def offered(self) -> dict[str, bool]:
+        """Options du programme choisi sur l'appareil ; Home Connect rend les autres indisponibles."""
+        states = {name: self.hass.states.get(entity_id) for name, entity_id in self.options.items()}
+        return {name: state.state == "on" for name, state in states.items() if state and state.state != "unavailable"}
+
     def cares(self) -> dict[str, tuple[str, str]]:
         """Entretien signalé par l'appareil : le plus urgent de chaque sorte."""
         found: dict[str, tuple[str, str]] = {}
@@ -141,3 +157,12 @@ class Appliance:
         await self.hass.services.async_call(
             entity_id.split(".")[0], service, {"entity_id": entity_id, **data}, blocking=True
         )
+
+    async def async_start(self, program: str, options: dict[str, bool]) -> None:
+        if not options:
+            await self.async_call("active", "select_option", option=program)
+            return
+        await self.hass.services.async_call(HOME_CONNECT, "set_program_and_options", {
+            "device_id": self.device_id, "affects_to": "active_program", "program": program,
+            **{f"dishcare_dishwasher_option_{name}": value for name, value in options.items()},
+        }, blocking=True)

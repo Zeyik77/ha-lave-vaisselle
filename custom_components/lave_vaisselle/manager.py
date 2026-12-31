@@ -21,8 +21,8 @@ from .appliance import HOME_CONNECT, Appliance
 from .const import (
     ACTION_START, BUSY, CLEAN_FOR, CONF_CARE, CONF_DEVICE, CONF_FINISHED, CONF_LOW_FIRST, CONF_LOW_SECOND, CONF_NOTIFY,
     CONF_PACK, CONF_PROBLEM, CONF_PROGRAM, CONF_REMINDER, CONF_REMINDER_TIME, CONF_STOCK, DAYS, DEFAULTS, DOMAIN,
-    FORGOTTEN, LATE, LOST_AFTER_END, NEARLY_DONE, NO_TABLET, PAUSE_ALERT, PROBLEM_ALERT, REMINDER_GRACE, RUNNING,
-    START_CHECK, START_WAIT, STOPPED_EARLY, TICK,
+    FORGOTTEN, LATE, LOST_AFTER_END, NEARLY_DONE, NO_TABLET, OPTIONS_WAIT, PAUSE_ALERT, PROBLEM_ALERT,
+    REMINDER_GRACE, RUNNING, START_CHECK, START_WAIT, STEADY, STOPPED_EARLY, TICK, WITHOUT_OPTIONS,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -51,7 +51,8 @@ def left(stock: int) -> str:
 class DishwasherManager:
     """Source unique de vérité, partagée par les entités, les actions et la carte. Dates en UTC, au format ISO."""
 
-    _SAVED = ("stock", "cycle", "done", "history", "since", "last_program", "warned_low", "warned_care", "reminded")
+    _SAVED = ("stock", "cycle", "done", "history", "since", "last_program", "warned_low", "warned_care", "reminded",
+              "choices", "supports")
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass, self.entry = hass, entry
@@ -66,6 +67,9 @@ class DishwasherManager:
         self.warned_low: int | None = None  # seuil de tablettes déjà annoncé
         self.warned_care: list[str] = []
         self.reminded = ""  # dernier jour du rappel du soir
+        self.choices: dict[str, dict[str, bool]] = {}  # options voulues, programme par programme
+        self.supports: dict[str, list[str]] = {}  # options proposées par l'appareil, apprises au fil des programmes
+        self._selected: tuple[str | None, datetime] = (None, dt_util.utcnow())
         self._first = True  # toute première utilisation
         self._issue: dict[str, Any] | None = None
         self._asked: datetime | None = None  # démarrage demandé, pas encore constaté
@@ -119,7 +123,7 @@ class DishwasherManager:
         if self._states:
             self._states()
         self.appliance.resolve()
-        ids = [*self.appliance.entities.values(), *self.appliance.care.values()]
+        ids = [*self.appliance.entities.values(), *self.appliance.care.values(), *self.appliance.options.values()]
         self._states = async_track_state_change_event(self.hass, ids, self._on_change) if ids else None
         self._on_change()
 
@@ -143,6 +147,7 @@ class DishwasherManager:
     @callback
     def _on_change(self, _: Any = None) -> None:
         now = dt_util.utcnow()
+        self._learn(now)
         self._check_cycle(now)
         self._check_done(now)
         self._check_low(now)
@@ -174,7 +179,55 @@ class DishwasherManager:
                 self.reminded = dt_util.now().date().isoformat()  # heure déjà passée : à partir de demain
         if CONF_LOW_FIRST in changes or CONF_LOW_SECOND in changes:
             self.warned_low = self._low()
+        if (program := changes.get(CONF_PROGRAM)) and program in self.appliance.programs:
+            self.hass.async_create_task(self._async_show(program))
         self._on_change()
+
+    async def _async_show(self, program: str) -> None:
+        """Affiche aussi le programme sur l'appareil, s'il est allumé : ses options sont alors connues."""
+        a = self.appliance
+        if a.operation == "ready" and not self._starting and a.value("selected") not in (None, program):
+            try:
+                await a.async_call("selected", "select_option", option=program)
+            except HomeAssistantError:
+                _LOGGER.debug("Programme non affiché sur l'appareil", exc_info=True)
+
+    # --- options de lavage --------------------------------------------------------------------------------------
+
+    def _learn(self, now: datetime) -> None:
+        a = self.appliance
+        selected = a.value("selected") if a.operation == "ready" else None
+        if selected != self._selected[0]:
+            self._selected = (selected, now)
+        elif selected and now - self._selected[1] >= STEADY and (offered := a.offered()):
+            self.supports[selected] = list(offered)
+
+    def options_for(self, program: str) -> dict[str, bool]:
+        """Options possibles et leur état ; toutes celles de l'appareil tant que le programme n'est pas connu."""
+        a = self.appliance
+        if program in WITHOUT_OPTIONS:
+            return {}
+        live = a.offered() if a.value("selected") == program else {}
+        known = self.supports.get(program, a.options)
+        return {o: self.choices.get(program, {}).get(o, live.get(o, False)) for o in a.options if o in known}
+
+    @callback
+    def choose_option(self, program: str, option: str, value: bool) -> None:
+        if option not in self.appliance.options:
+            raise ServiceValidationError("Option inconnue de cet appareil")
+        self.choices = {**self.choices, program: {**self.choices.get(program, {}), option: value}}
+        self._on_change()
+
+    @callback
+    def emptied(self) -> None:
+        self.done = None
+        self._clear("termine")
+        self._on_change()
+
+    def describe(self, program: str) -> str:
+        """« Éco 50 °C, demi-charge »."""
+        names = [self.appliance.option_names[o].lower() for o, on in self.options_for(program).items() if on]
+        return ", ".join(filter(None, [self.appliance.program_name(program), *names]))
 
     @property
     def stage(self) -> str:
@@ -211,6 +264,8 @@ class DishwasherManager:
             "days_left": self.days_left(),
             "program": self.program, "programs": {p: a.program_name(p) for p in dict.fromkeys([*a.programs, self.program]) if p},
             "care": [text for _, text in a.cares().values()], "care_disabled": len(a.disabled),
+            "options": {p: [[o, a.option_names[o], on] for o, on in self.options_for(p).items()]
+                        for p in dict.fromkeys([*a.programs, self.program]) if p},
             "door": a.value("door"), "remote_start": a.value("remote_start"),
             "entities": a.entities, "settings": {k: self.option(k) for k in DEFAULTS},
         }
@@ -375,7 +430,7 @@ class DishwasherManager:
         parts = ["Voulez-vous démarrer le lave-vaisselle ?"]
         if self.done:
             parts.insert(0, f"Dernier lavage terminé à {clock(_date(self.done['at']))}, pas encore vidé.")
-        if name := self.appliance.program_name(self.program):
+        if name := self.describe(self.program):
             parts.append(f"Programme : {name}.")
         self._notify("💦 Lave-vaisselle", " ".join(parts), "rappel", start=True)
 
@@ -396,7 +451,10 @@ class DishwasherManager:
             raise ServiceValidationError("Un programme est déjà en cours")
         if a.operation is None or "active" not in a.entities:
             raise ServiceValidationError("Le lave-vaisselle ne répond pas à Home Connect")
-        wanted = program or self.program  # avant l'allumage, qui remet le programme par défaut
+        # Avant l'allumage, qui remet le programme et les options par défaut.
+        wanted = program or self.program
+        options = self._to_send(wanted)
+        refused: list[str] = []
         self._starting = True
         try:
             if a.value("power") == "off":
@@ -408,14 +466,41 @@ class DishwasherManager:
             wanted = wanted or a.value("selected")
             if not wanted or wanted not in a.programs:
                 raise ServiceValidationError("Choisis d'abord un programme sur la carte")
-            await a.async_call("active", "select_option", option=wanted)
+            if options and wanted not in self.supports:
+                await self._async_discover(wanted)
+            if wanted in self.supports:
+                refused = [a.option_names[o] for o, on in options.items() if on and o not in self.supports[wanted]]
+                options = {o: on for o, on in options.items() if o in self.supports[wanted]}
+            await a.async_start(wanted, options)
         except ServiceValidationError:
             raise
         except HomeAssistantError as err:
             raise HomeAssistantError(self._reason(err)) from err
         finally:
             self._starting = False
+        if refused:
+            name = a.program_name(wanted)
+            self._notify("💦 Lave-vaisselle", f"Lancé sans {', '.join(refused).lower()} : {name} ne le propose pas.", "options")
         self._on_change()
+
+    def _to_send(self, program: str) -> dict[str, bool]:
+        """Uniquement les options activées ou changées à la main : l'appareil garde ses valeurs pour les autres."""
+        chosen = self.choices.get(program, {})
+        return {o: on for o, on in self.options_for(program).items() if on or o in chosen}
+
+    async def _async_discover(self, program: str) -> None:
+        """Choisit le programme sur l'appareil pour savoir quelles options il accepte."""
+        a = self.appliance
+        if "selected" not in a.entities:
+            return
+        if a.value("selected") != program:
+            await a.async_call("selected", "select_option", option=program)
+            await asyncio.sleep(3)  # les options affichées sont encore celles du programme précédent
+        for _ in range(OPTIONS_WAIT):
+            if a.value("selected") == program and (offered := a.offered()):
+                self.supports[program] = list(offered)
+                return
+            await asyncio.sleep(1)
 
     async def async_press(self, name: str) -> None:
         if name not in self.appliance.entities:

@@ -136,6 +136,28 @@
     "test": {
       "name": "Tester la notification",
       "description": "Envoie une notification d'essai."
+    },
+    "set_option": {
+      "name": "Choisir une option",
+      "description": "Active ou désactive une option de lavage pour un programme.",
+      "fields": {
+        "program": {
+          "name": "Programme",
+          "description": "Programme concerné."
+        },
+        "option": {
+          "name": "Option",
+          "description": "half_load, extra_dry, intensiv_zone…"
+        },
+        "value": {
+          "name": "Activée",
+          "description": "Activer l'option."
+        }
+      }
+    },
+    "emptied": {
+      "name": "Vaisselle rangée",
+      "description": "Indique que l'appareil est vidé."
     }
   }
 }

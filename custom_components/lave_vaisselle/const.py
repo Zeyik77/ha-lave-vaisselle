@@ -6,7 +6,7 @@ from typing import Any
 from homeassistant.const import Platform
 
 DOMAIN = "lave_vaisselle"
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 PLATFORMS = [Platform.BUTTON, Platform.NUMBER, Platform.SENSOR]
 
 CARD_FILE = "lave-vaisselle-card.js"
@@ -58,6 +58,17 @@ CARE = {
     f"{_EVENT}MachineCareAndLowMaintenanceFilterCleaningReminder": ("entretien", "Nettoyage de la machine et du filtre à faire"),
 }
 
+# Options de lavage : clé Home Connect, nom de l'option dans son action de démarrage et de sa traduction.
+OPTIONS = {
+    f"Dishcare.Dishwasher.Option.{key}": name
+    for key, name in (
+        ("HalfLoad", "half_load"), ("VarioSpeedPlus", "vario_speed_plus"), ("IntensivZone", "intensiv_zone"),
+        ("ExtraDry", "extra_dry"), ("HygienePlus", "hygiene_plus"), ("BrillianceDry", "brilliance_dry"),
+        ("ZeoliteDry", "zeolite_dry"), ("EcoDry", "eco_dry"), ("SilenceOnDemand", "silence_on_demand"),
+    )
+}
+WITHOUT_OPTIONS = ("dishcare_dishwasher_program_machine_care",)
+
 STAGES = ["indisponible", "arret", "pret", "differe", "lavage", "pause", "probleme", "termine"]
 BUSY = ("lavage", "pause", "probleme", "differe")
 RUNNING = ("run", "pause", "actionrequired")
@@ -75,5 +86,7 @@ REMINDER_GRACE = timedelta(minutes=30)
 PAUSE_ALERT = timedelta(minutes=15)
 PROBLEM_ALERT = timedelta(minutes=1)
 START_WAIT = 30  # secondes pour que l'appareil s'allume
+OPTIONS_WAIT = 10  # secondes pour qu'il annonce les options d'un programme
+STEADY = timedelta(seconds=10)  # Home Connect lit les options un peu après le changement de programme
 START_CHECK = timedelta(minutes=3)  # délai pour voir le lavage commencer
 ACTION_START = "LAVE_VAISSELLE_DEMARRER"

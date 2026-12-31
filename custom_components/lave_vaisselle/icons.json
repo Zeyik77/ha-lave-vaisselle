@@ -51,6 +51,12 @@
     },
     "test": {
       "service": "mdi:bell-ring-outline"
+    },
+    "set_option": {
+      "service": "mdi:tune"
+    },
+    "emptied": {
+      "service": "mdi:check"
     }
   }
 }

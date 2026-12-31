@@ -1,5 +1,10 @@
 # Versions
 
+## 1.1.0
+
+- Options de lavage (demi-charge, zone intensive, extra sec…), retenues pour chaque programme et envoyées au démarrage.
+- Carte : programmes en tuiles à la place de la liste, bouton « Vaisselle rangée » à la fin, réglages en bas de la carte. L'onglet unique et la ligne de la porte disparaissent.
+
 ## 1.0.1
 
 - Carte : le compte des tablettes, l'ajout d'un paquet et les seuils sont réunis dans les réglages. Un avertissement s'affiche sous le premier seuil.

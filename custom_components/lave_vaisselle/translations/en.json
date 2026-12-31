@@ -136,6 +136,28 @@
     "test": {
       "name": "Test notification",
       "description": "Sends a test notification."
+    },
+    "set_option": {
+      "name": "Set option",
+      "description": "Turns a wash option on or off for a program.",
+      "fields": {
+        "program": {
+          "name": "Program",
+          "description": "Program."
+        },
+        "option": {
+          "name": "Option",
+          "description": "half_load, extra_dry, intensiv_zone…"
+        },
+        "value": {
+          "name": "On",
+          "description": "Turn the option on."
+        }
+      }
+    },
+    "emptied": {
+      "name": "Emptied",
+      "description": "Marks the appliance as emptied."
     }
   }
 }

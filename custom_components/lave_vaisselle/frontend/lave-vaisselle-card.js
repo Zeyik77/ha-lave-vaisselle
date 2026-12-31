@@ -1,5 +1,5 @@
 /* Carte Lave-vaisselle, servie par l'intégration lave_vaisselle. */
-const VERSION = "1.0.1";
+const VERSION = "1.1.0";
 const DOMAIN = "lave_vaisselle";
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -22,7 +22,19 @@ const plural = (n, word) => `${n} ${word}${n > 1 ? "s" : ""}`;
 
 /* ---------- dessins ---------- */
 const line = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const DOOR = line('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M9 12h6"/>');
+const CLOSE = line('<path d="M6 6l12 12M18 6 6 18"/>');
+// Un dessin par famille de programmes, reconnue à sa clé.
+const KINDS = [
+  [/machine_care/, '<path d="M14.500 6.500a4 4 0 0 0-5.300 5.100L4 16.800 7.200 20l5.200-5.200a4 4 0 0 0 5.100-5.300L15 12l-3-3z"/>'],
+  [/pre_rinse/, '<path d="M8 4c2 2.600 3 4.200 3 5.700a3 3 0 0 1-6 0C5 8.200 6 6.600 8 4zM16 11c2 2.600 3 4.200 3 5.700a3 3 0 0 1-6 0c0-1.500 1-3.100 3-5.700z"/>'],
+  [/night|silence/, '<path d="M19 14.500A7.500 7.500 0 1 1 10 5a6 6 0 0 0 9 9.500z"/>'],
+  [/eco|efficient/, '<path d="M5 19c0-9 5-14 14-14 0 9-4 13-9 13-2 0-3.500-1-4-2.500M5 19c2-5 5-7.500 9-9"/>'],
+  [/glas/, '<path d="M7 4h10l-.7 6a4.300 4.300 0 0 1-8.600 0zM12 14.500V20M8.500 20h7"/>'],
+  [/quick|kurz|express|super/, '<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.500 2M10 3h4"/>'],
+  [/auto|learning|magic/, '<path d="M11 4l1.700 5.300L18 11l-5.300 1.700L11 18l-1.700-5.300L4 11l5.300-1.700zM18.500 15.500v5M16 18h5"/>'],
+  [/./, '<path d="M5 11h14v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM3 11h18M9 4c-1 1.300 1 2.200 0 3.500M14 4c-1 1.300 1 2.200 0 3.500"/>'],
+].map(([test, d]) => [test, line(d)]);
+const kind = (program) => KINDS.find(([test]) => test.test(program))[1];
 const CHART = line('<path d="M4 20h16M7 16v-4M12 16V6M17 16v-7"/>');
 const CHEVRON = line('<path d="m6 9 6 6 6-6"/>').replace("<svg", '<svg class="chev"');
 const TOOTH = "M10.6 2h2.8l.5 2.6 1.9.8 2.2-1.5 2 2-1.5 2.2.8 1.9 2.7.5v2.8l-2.7.5-.8 1.9 1.5 2.2-2 2-2.2-1.5-1.9.8-.5 2.8h-2.8l-.5-2.7-1.9-.8-2.2 1.5-2-2 1.5-2.2-.8-1.9L2 13.4v-2.8l2.7-.5.8-1.9L4 6l2-2 2.2 1.5 1.9-.8z";
@@ -57,12 +69,13 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .bar{height:4px;background:var(--tint)}
 .halo{fill:none;stroke:var(--ink);stroke-opacity:.12}.far{stroke-opacity:.07}.seg{fill:none;stroke:var(--pale);stroke-width:3;stroke-opacity:.2}.seg.on{stroke-opacity:1}
 .box{fill:var(--tint);stroke:var(--pale);stroke-width:1.3}.ink{fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.drop{fill:#fff}
-.tabs{display:flex;padding:0 8px;border-bottom:1px solid var(--line)}.tabs button{flex:1;min-height:44px;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}.tabs em{font-style:normal;font-size:13px;margin-left:5px;font-variant-numeric:tabular-nums}.tabs .hot em{color:color-mix(in srgb,#f44336 75%,var(--ink));font-weight:600}
-.tabs .gear{flex:0 0 52px;display:grid;place-items:center}.gear svg{width:22px;height:22px}.tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--accent)}.tabs button[aria-selected=true] em{font-weight:400}
 .body{padding:14px 16px 16px;display:grid;gap:14px}
 .ghost,.go{min-height:48px;padding:6px 14px;border-radius:12px;background:var(--soft)}.go{background:#1976d2;color:#fff;font-weight:600}.stop{background:color-mix(in srgb,#f44336 18%,transparent)}.stop.sure{background:#d32f2f;color:#fff;font-weight:600}button:disabled{opacity:.5;cursor:default}.duo{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
 .warn{border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--moon) 20%,transparent);display:grid;gap:4px}
-.facts{display:grid;gap:2px}.fact{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;text-align:left}.fact svg{width:22px;height:22px;flex:none;color:var(--mut)}.fact span{flex:1;min-width:0}.fact b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}.fact.on svg,.fact.on b{color:color-mix(in srgb,#ff9800 85%,var(--ink))}
+.pick{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px;border-radius:12px;background:var(--soft);text-align:left}.pick svg,.tile svg{width:24px;height:24px;flex:none;color:var(--mut)}.pick span{flex:1;min-width:0;font-size:16px;font-weight:600;overflow-wrap:anywhere}.pick small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tile{display:grid;justify-items:center;align-content:center;gap:6px;min-height:84px;padding:10px 4px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.25;text-align:center;overflow-wrap:anywhere}.tile[aria-pressed=true]{background:color-mix(in srgb,#2196f3 24%,transparent);box-shadow:inset 0 0 0 2px #2196f3;font-weight:600}.tile[aria-pressed=true] svg{color:color-mix(in srgb,#2196f3 70%,var(--ink))}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:44px;padding:6px 16px;border-radius:22px;background:var(--soft)}.chip[aria-pressed=true]{background:color-mix(in srgb,#2196f3 24%,transparent);box-shadow:inset 0 0 0 2px #2196f3;font-weight:600}
+.foot{display:flex;align-items:center;min-height:44px}.foot .sum{flex:1;min-width:0}.foot>span{flex:1;color:var(--mut)}.foot h3{flex:1;margin:0;font-size:16px;font-weight:600}.gear{flex:none;width:44px;height:44px;margin-right:-10px;display:grid;place-items:center;color:var(--mut)}.gear svg{width:22px;height:22px}
 .ops{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:6px;margin-bottom:-6px}.note{color:var(--mut);font-size:13px;margin:0}.ops:first-child{border-top:0;padding-top:0}
 .sum{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;text-align:left}.sum b{flex:1;font-weight:600}.sum svg{width:22px;height:22px;flex:none;color:var(--mut)}[aria-expanded=true]>.chev{transform:rotate(180deg)}
 .incs{list-style:none;margin:0;padding:0}.incs li{display:flex;align-items:center;gap:12px;min-height:44px}.incs div{flex:1;min-width:0}.incs p{margin:0;font-size:13px;color:var(--mut)}.incs b{font-weight:600;font-variant-numeric:tabular-nums}
@@ -116,8 +129,8 @@ class LaveVaisselleCard extends HTMLElement {
         this._set("notify", e.target.checked ? [...chosen, phone] : chosen.filter((p) => p !== phone));
       } else if (key) this._set(key, e.target.type === "checkbox" ? e.target.checked : e.target.value);
     });
-    // Une liste ou une heure en cours de saisie se fermerait si la carte se redessinait.
-    const field = (e) => e.target.tagName === "SELECT" || e.target.type === "time";
+    // Une heure en cours de saisie se fermerait si la carte se redessinait.
+    const field = (e) => e.target.type === "time";
     root.addEventListener("focusin", (e) => { if (field(e)) this._hold = true; });
     root.addEventListener("focusout", (e) => {
       if (!field(e)) return;
@@ -158,7 +171,9 @@ class LaveVaisselleCard extends HTMLElement {
     this._render();
     clearTimeout(this._timers[name]);
     this._timers[name] = setTimeout(async () => {
-      const done = name === "stock" ? await this._call("set_tablets", { value }) : await this._call("configure", { [name]: value });
+      const [program, option] = name.split("/");
+      const done = option ? await this._call("set_option", { program, option, value })
+        : name === "stock" ? await this._call("set_tablets", { value }) : await this._call("configure", { [name]: value });
       setTimeout(() => {
         if (this._wait[name] !== value) return;
         delete this._wait[name];
@@ -173,6 +188,7 @@ class LaveVaisselleCard extends HTMLElement {
 
   async _command(service) {
     if (this._busy) return;
+    this._open = false;
     this._busy = service;
     this._render();
     await this._call(service);
@@ -186,7 +202,12 @@ class LaveVaisselleCard extends HTMLElement {
     const { do: act, arg } = b.dataset;
     if (act === "tab") this._tab = this._tab === arg ? null : arg;
     else if (act === "all") this._all = !this._all;
-    else if (act === "info") return this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: arg } }));
+    else if (act === "open") this._open = !this._open;
+    else if (act === "program") { this._open = false; return this._set("program", arg); }
+    else if (act === "option") {
+      const program = this._program(this._state.attributes);
+      return this._set(`${program}/${arg}`, b.getAttribute("aria-pressed") !== "true");
+    }
     else if (act === "command") return this._command(arg);
     else if (act === "stop") {
       clearTimeout(this._undo);
@@ -214,13 +235,13 @@ class LaveVaisselleCard extends HTMLElement {
     if (!this._config || !this._hass || this._hold) return;
     const root = this.shadowRoot;
     if (!root.getElementById("body")) {
-      root.innerHTML = `<style>${CSS}</style><ha-card><div class="hero"><div class="head" id="head" role="status"></div><svg viewBox="0 0 120 64" aria-hidden="true" id="scene"></svg></div><div class="bar"></div><div id="tabs"></div><div id="body"></div></ha-card>`;
+      root.innerHTML = `<style>${CSS}</style><ha-card><div class="hero"><div class="head" id="head" role="status"></div><svg viewBox="0 0 120 64" aria-hidden="true" id="scene"></svg></div><div class="bar"></div><div id="body"></div></ha-card>`;
       this._html = {};
     }
     const st = this._state;
     const body = (html) => { root.getElementById("body").className = html ? "body" : ""; this._put("body", html); };
     if (!st?.attributes.settings) {
-      this._put("scene", ""); this._put("tabs", "");
+      this._put("scene", "");
       this._put("head", '<div class="big">Lave-vaisselle</div>');
       return body(`<p class="note">${st ? "L'intégration démarre…" : "Ajoute d'abord l'intégration « Lave-vaisselle » dans Paramètres → Appareils et services."}</p>`);
     }
@@ -228,12 +249,9 @@ class LaveVaisselleCard extends HTMLElement {
     root.querySelector("ha-card").style.setProperty("--tint", TINTS[stage] ?? GREY);
     this._put("scene", scene(stage, stage === "termine" ? 1 : this._share(a)));
     this._put("head", this._head(a, stage));
-    if (this._config.compact) { this._put("tabs", ""); return body(""); }
-    const tab = this._tab ?? "lavage";
-    const button = (id, label, cls = "", more = "") => `<button role="tab" class="${cls}" data-do="tab" data-arg="${id}" aria-selected="${tab === id}"${more}>${label}</button>`;
-    this._put("tabs", `<div class="tabs" role="tablist">${button("lavage", "Lavage")}${button("reglages", GEAR, "gear", ' aria-label="Réglages"')}</div>`);
-    if (tab === "reglages") return body(this._settings(a));
-    body(this._care(a) + this._controls(a, stage) + this._facts(a) + this._month(a));
+    if (this._config.compact) return body("");
+    if (this._tab === "reglages") return body(`<div class="foot"><h3>Réglages</h3><button class="gear" data-do="tab" data-arg="reglages" aria-label="Fermer les réglages">${CLOSE}</button></div>${this._settings(a)}`);
+    body(this._care(a) + this._controls(a, stage) + this._month(a));
   }
 
   _share({ cycle }) {
@@ -257,7 +275,7 @@ class LaveVaisselleCard extends HTMLElement {
     if (stage === "termine") return text("Terminé", `${day(done.at)} à ${clock(done.at)}, vaisselle propre`);
     if (stage === "differe") return text("Départ différé", a.delayed_end ? `Fin à ${clock(a.delayed_end)}` : "Lave-vaisselle");
     if (stage === "indisponible") return text("Lave-vaisselle", "Home Connect ne répond pas");
-    return text(stage === "arret" ? "Éteint" : "Prêt", "Lave-vaisselle");
+    return text(stage === "arret" ? "Éteint" : "Prêt", a.door === "open" ? "Porte ouverte" : "Lave-vaisselle");
   }
 
   // Uniquement ce qui demande une action : entretien, et tablettes sous le premier seuil.
@@ -281,24 +299,25 @@ class LaveVaisselleCard extends HTMLElement {
       return buttons ? `<div class="duo">${buttons}</div>` : "";
     }
     if (stage === "indisponible" || !has("active")) return "";
-    const fixed = this._opt("program");
-    const now = !fixed && a.programs[a.program] ? ` (${a.programs[a.program]})` : "";
-    const options = [["", `Comme sur l'appareil${now}`], ...Object.entries(a.programs)];
-    return `<div class="set"><label>Programme<select class="field" data-key="program">${options.map(([v, l]) => `<option value="${esc(v)}"${v === fixed ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+    // Vaisselle propre : la vider d'abord, le choix du prochain programme viendra après.
+    if (stage === "termine") return `<button class="go" data-do="command" data-arg="emptied"${wait}>Vaisselle rangée</button>`;
+    const program = this._program(a);
+    const last = a.history.find((h) => h.program === program && h.finished);
+    const list = this._open ? `<div class="tiles">${Object.entries(a.programs).map(([p, name]) => `<button class="tile" data-do="program" data-arg="${esc(p)}" aria-pressed="${p === program}">${kind(p)}${esc(name)}</button>`).join("")}</div>` : "";
+    const chips = (a.options[program] ?? []).map(([id, name, on]) => `<button class="chip" data-do="option" data-arg="${esc(id)}" aria-pressed="${this._wait[`${program}/${id}`] ?? on}">${esc(name)}</button>`).join("");
+    return `<div class="set"><button class="pick" data-do="open" aria-expanded="${!!this._open}">${program ? kind(program) : ""}<span>${esc(a.programs[program] ?? "Choisir un programme")}${last ? `<small>${lasting(new Date(last.end) - new Date(last.at))} la dernière fois</small>` : ""}</span>${CHEVRON}</button>${list}
+      ${chips && !this._open ? `<div class="chips" role="group" aria-label="Options">${chips}</div>` : ""}
       <button class="go" data-do="command" data-arg="start"${wait}>${this._busy === "start" ? "Démarrage…" : "Démarrer"}</button></div>`;
   }
 
-  _facts(a) {
-    if (!a.entities.door || !a.door) return "";
-    const open = a.door === "open";
-    return `<div class="facts"><button class="fact${open ? " on" : ""}" data-do="info" data-arg="${esc(a.entities.door)}">${DOOR}<span>Porte</span><b>${open ? "Ouverte" : "Fermée"}</b></button></div>`;
-  }
+  _program(a) { return this._wait.program ?? a.program; }
 
   _month(a) {
     const n = a.history.length;
-    if (!n) return "";
+    const gear = `<button class="gear" data-do="tab" data-arg="reglages" aria-label="Réglages">${GEAR}</button>`;
+    if (!n) return `<div class="ops"><div class="foot"><span>Réglages</span>${gear}</div></div>`;
     const items = this._all ? a.history.slice(0, 5).map((h) => `<li><div>${day(h.at)}, ${clock(h.at)}<p>${esc(a.programs[h.program] ?? "Programme inconnu")}</p></div><b>${h.finished ? lasting(new Date(h.end) - new Date(h.at)) : "Arrêté"}</b></li>`).join("") : "";
-    return `<div class="ops"><button class="sum" data-do="all" aria-expanded="${!!this._all}">${CHART}<b>${plural(n, "lavage")} en 30 jours</b>${CHEVRON}</button>${items ? `<ul class="incs">${items}</ul>${n > 5 ? '<p class="note">Les 5 derniers sont affichés.</p>' : ""}` : ""}</div>`;
+    return `<div class="ops"><div class="foot"><button class="sum" data-do="all" aria-expanded="${!!this._all}">${CHART}<b>${plural(n, "lavage")} en 30 jours</b>${CHEVRON}</button>${gear}</div>${items ? `<ul class="incs">${items}</ul>${n > 5 ? '<p class="note">Les 5 derniers sont affichés.</p>' : ""}` : ""}</div>`;
   }
 
   _tablets(a) {

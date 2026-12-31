@@ -15,7 +15,7 @@ from homeassistant.helpers.typing import ConfigType
 
 from .const import (
     CONF_CARE, CONF_FINISHED, CONF_LOW_FIRST, CONF_LOW_SECOND, CONF_NOTIFY, CONF_PACK, CONF_PROBLEM, CONF_PROGRAM,
-    CONF_REMINDER, CONF_REMINDER_TIME, DOMAIN, PLATFORMS,
+    CONF_REMINDER, CONF_REMINDER_TIME, DOMAIN, OPTIONS, PLATFORMS,
 )
 from .frontend import async_remove_card, async_setup_card
 from .manager import MAX_STOCK, DishwasherManager
@@ -69,6 +69,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async def enable_care(call: ServiceCall) -> None:
         manager().appliance.enable_care()
 
+    async def set_option(call: ServiceCall) -> None:
+        manager().choose_option(call.data["program"], call.data["option"], call.data["value"])
+
+    async def emptied(call: ServiceCall) -> None:
+        manager().emptied()
+
     async def test(call: ServiceCall) -> None:
         await manager().async_test()
 
@@ -87,7 +93,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     }))
     hass.services.async_register(DOMAIN, "start", start, vol.Schema({vol.Optional("program"): cv.string}))
     hass.services.async_register(DOMAIN, "set_tablets", set_tablets, vol.Schema({vol.Required("value"): _count(0, MAX_STOCK)}))
-    for name, handler in (("pause", pause), ("resume", resume), ("stop", stop), ("add_pack", add_pack),
+    hass.services.async_register(DOMAIN, "set_option", set_option, vol.Schema({
+        vol.Required("program"): cv.string, vol.Required("option"): vol.In(list(OPTIONS.values())), vol.Required("value"): cv.boolean,
+    }))
+    for name, handler in (("emptied", emptied), ("pause", pause), ("resume", resume), ("stop", stop), ("add_pack", add_pack),
                           ("enable_care", enable_care), ("test", test)):
         hass.services.async_register(DOMAIN, name, handler, empty)
     return True
