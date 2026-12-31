@@ -41,7 +41,7 @@ def clock(when: datetime) -> str:
 def lasting(delta: timedelta) -> str:
     minutes = max(1, round(delta.total_seconds() / 60))
     hours, rest = divmod(minutes, 60)
-    return f"{hours}h{f'{rest:02d}' if rest else ''}" if hours else f"{minutes} min"
+    return f"{hours}:{rest:02d}" if hours else f"{minutes} min"
 
 
 def left(stock: int) -> str:

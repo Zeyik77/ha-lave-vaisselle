@@ -197,7 +197,7 @@ async def test_full_wash(m):
     await m.wait(180)
     await m.finish()
     assert m.titles == ["⚡️ Lave-vaisselle terminé"]
-    assert m.sent[-1]["message"] == "Éco 50 °C, 3h. Il reste 39 tablettes."
+    assert m.sent[-1]["message"] == "Éco 50 °C, 3:00. Il reste 39 tablettes."
     assert m.stage == "termine"
     await m.go(door="open")
     assert m.stage == "arret"
@@ -269,7 +269,7 @@ async def test_no_end_event(m):
     await m.wait(39)
     assert len(m.titles) == 1
     await m.wait(2)
-    assert len(m.titles) == 2 and m.sent[-1]["message"].startswith("Éco 50 °C, 1h.")
+    assert len(m.titles) == 2 and m.sent[-1]["message"].startswith("Éco 50 °C, 1:00.")
 
 
 async def test_stopped(m):

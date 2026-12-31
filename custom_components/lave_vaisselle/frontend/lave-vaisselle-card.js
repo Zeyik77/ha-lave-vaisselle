@@ -1,5 +1,5 @@
 /* Carte Lave-vaisselle, servie par l'intégration lave_vaisselle. */
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const DOMAIN = "lave_vaisselle";
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -10,7 +10,7 @@ const BUSY = ["lavage", "pause", "probleme", "differe"];
 
 const lasting = (ms) => {
   const n = Math.max(1, Math.round(ms / 6e4));
-  return n < 60 ? `${n} min` : `${Math.floor(n / 60)}h${n % 60 ? `${String(n % 60).padStart(2, "0")}` : ""}`;
+  return n < 60 ? `${n} min` : `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
 };
 const clock = (iso) => { const d = new Date(iso); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
 const day = (iso) => {
