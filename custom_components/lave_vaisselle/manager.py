@@ -35,13 +35,13 @@ def _date(iso: str) -> datetime:
 
 def clock(when: datetime) -> str:
     local = dt_util.as_local(when)
-    return f"{local.hour} h {local.minute:02d}"
+    return f"{local:%H:%M}"
 
 
 def lasting(delta: timedelta) -> str:
     minutes = max(1, round(delta.total_seconds() / 60))
     hours, rest = divmod(minutes, 60)
-    return f"{hours} h{f' {rest:02d}' if rest else ''}" if hours else f"{minutes} min"
+    return f"{hours}h{f'{rest:02d}' if rest else ''}" if hours else f"{minutes} min"
 
 
 def left(stock: int) -> str:

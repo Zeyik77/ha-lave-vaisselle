@@ -1,5 +1,9 @@
 # Versions
 
+## 1.1.3
+
+- Heures au format « 20:54 », durées sans espace : « 2h38 ».
+
 ## 1.1.2
 
 - Carte : options de lavage dans un dépliant, avec celles qui sont activées affichées en face.

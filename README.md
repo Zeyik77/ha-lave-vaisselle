@@ -25,7 +25,7 @@ compact: false    # true : bannière seule
 | | Au départ |
 |---|---|
 | Programme terminé | avec la durée et les tablettes restantes |
-| Rappel du soir | à 21 h 30 s'il ne tourne pas, avec un bouton pour le démarrer |
+| Rappel du soir | à 21:30 s'il ne tourne pas, avec un bouton pour le démarrer |
 | Tablettes | à 25, à 15, puis à 0 |
 | Pause oubliée ou panne | après 15 min de pause, ou 1 min d'erreur |
 | Sel, rinçage et entretien | quand l'appareil les réclame |

@@ -197,7 +197,7 @@ async def test_full_wash(m):
     await m.wait(180)
     await m.finish()
     assert m.titles == ["⚡️ Lave-vaisselle terminé"]
-    assert m.sent[-1]["message"] == "Éco 50 °C, 3 h. Il reste 39 tablettes."
+    assert m.sent[-1]["message"] == "Éco 50 °C, 3h. Il reste 39 tablettes."
     assert m.stage == "termine"
     await m.go(door="open")
     assert m.stage == "arret"
@@ -269,7 +269,7 @@ async def test_no_end_event(m):
     await m.wait(39)
     assert len(m.titles) == 1
     await m.wait(2)
-    assert len(m.titles) == 2 and m.sent[-1]["message"].startswith("Éco 50 °C, 1 h.")
+    assert len(m.titles) == 2 and m.sent[-1]["message"].startswith("Éco 50 °C, 1h.")
 
 
 async def test_stopped(m):
@@ -335,7 +335,7 @@ async def test_evening_reminder_and_start(m):
     await m.tap()
     # Allumé d'abord, puis le programme choisi avant l'extinction, pas celui remis par défaut.
     assert m.calls == ["on", FAST]
-    assert m.titles[1:] == ["💦 Lave-vaisselle démarré"] and m.sent[-1]["message"] == "Express 45 °C, fin vers 23 h 15."
+    assert m.titles[1:] == ["💦 Lave-vaisselle démarré"] and m.sent[-1]["message"] == "Express 45 °C, fin vers 23:15."
     await m.until(21, 30, days=1)
     assert m.stage == "lavage" and "💦 Lave-vaisselle" not in m.titles[1:]
 
