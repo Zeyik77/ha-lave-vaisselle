@@ -1,5 +1,5 @@
 /* Carte Lave-vaisselle, servie par l'intégration lave_vaisselle. */
-const VERSION = "1.1.3";
+const VERSION = "1.0.0";
 const DOMAIN = "lave_vaisselle";
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
