@@ -1,5 +1,5 @@
 /* Carte Lave-vaisselle, servie par l'intégration lave_vaisselle. */
-const VERSION = "1.1.1";
+const VERSION = "1.1.2";
 const DOMAIN = "lave_vaisselle";
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -22,6 +22,7 @@ const plural = (n, word) => `${n} ${word}${n > 1 ? "s" : ""}`;
 
 /* ---------- dessins ---------- */
 const line = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const TUNE = line('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/>');
 const CLOSE = line('<path d="M6 6l12 12M18 6 6 18"/>');
 // Un dessin par famille de programmes, reconnue à sa clé.
 const KINDS = [
@@ -72,9 +73,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .body{padding:12px 14px;display:grid;gap:10px}
 .ghost,.go{min-height:40px;padding:4px 14px;border-radius:10px;background:var(--soft)}.go{background:#1976d2;color:#fff;font-weight:600}.stop{background:color-mix(in srgb,#f44336 18%,transparent)}.stop.sure{background:#d32f2f;color:#fff;font-weight:600}button:disabled{opacity:.5;cursor:default}.duo{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
 .warn{border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--moon) 20%,transparent);display:grid;gap:4px}
-.pick{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 12px;border-radius:10px;background:var(--soft);text-align:left}.pick svg{width:20px;height:20px;flex:none;color:var(--mut)}.pick span{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}.pick small{font-size:13px;color:var(--mut)}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tile{min-height:40px;padding:4px;border-radius:10px;background:var(--soft);font-size:13px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{min-height:36px;padding:4px 12px;border-radius:18px;background:var(--soft);font-size:13px}.tile[aria-pressed=true],.chip[aria-pressed=true]{background:color-mix(in srgb,#2196f3 24%,transparent);box-shadow:inset 0 0 0 1.5px #2196f3;font-weight:600}
+.panel{border-radius:10px;background:var(--soft);overflow:hidden}.pick{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 12px;text-align:left}.panel>*+.pick{border-top:1px solid var(--line)}.pick svg{width:20px;height:20px;flex:none;color:var(--mut)}.pick span{flex:none;max-width:75%;font-weight:600;overflow-wrap:anywhere}.pick small{flex:1;min-width:0;font-size:13px;line-height:1.3;color:var(--mut);text-align:right}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:2px 8px 10px}.tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{min-height:38px;padding:4px;border-radius:8px;background:var(--soft);font-size:13px;line-height:1.2;text-align:center;overflow-wrap:anywhere}.tile[aria-pressed=true]{background:color-mix(in srgb,#2196f3 24%,transparent);box-shadow:inset 0 0 0 1.5px #2196f3;font-weight:600}
 .foot{display:flex;align-items:center;min-height:40px}.foot .sum{flex:1;min-width:0}.foot>span{flex:1;color:var(--mut)}.foot h3{flex:1;margin:0;font-size:16px;font-weight:600}.gear{flex:none;width:40px;height:40px;margin-right:-9px;display:grid;place-items:center;color:var(--mut)}.gear svg{width:20px;height:20px}
 .ops{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:6px;margin-bottom:-6px}.note{color:var(--mut);font-size:13px;margin:0}.ops:first-child{border-top:0;padding-top:0}
 .sum{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;text-align:left}.sum b{flex:1;font-weight:600}.sum svg{width:22px;height:22px;flex:none;color:var(--mut)}[aria-expanded=true]>.chev{transform:rotate(180deg)}
@@ -187,7 +187,7 @@ class LaveVaisselleCard extends HTMLElement {
 
   async _command(service) {
     if (this._busy) return;
-    this._open = false;
+    this._open = null;
     this._busy = service;
     this._render();
     await this._call(service);
@@ -201,8 +201,8 @@ class LaveVaisselleCard extends HTMLElement {
     const { do: act, arg } = b.dataset;
     if (act === "tab") this._tab = this._tab === arg ? null : arg;
     else if (act === "all") this._all = !this._all;
-    else if (act === "open") this._open = !this._open;
-    else if (act === "program") { this._open = false; return this._set("program", arg); }
+    else if (act === "open") this._open = this._open === arg ? null : arg;
+    else if (act === "program") { this._open = null; return this._set("program", arg); }
     else if (act === "option") {
       const program = this._program(this._state.attributes);
       return this._set(`${program}/${arg}`, b.getAttribute("aria-pressed") !== "true");
@@ -302,11 +302,15 @@ class LaveVaisselleCard extends HTMLElement {
     if (stage === "termine") return `<button class="go" data-do="command" data-arg="emptied"${wait}>Vaisselle rangée</button>`;
     const program = this._program(a);
     const last = a.history.find((h) => h.program === program && h.finished);
-    const list = this._open ? `<div class="tiles">${Object.entries(a.programs).map(([p, name]) => `<button class="tile" data-do="program" data-arg="${esc(p)}" aria-pressed="${p === program}">${esc(name)}</button>`).join("")}</div>` : "";
-    const chips = (a.options[program] ?? []).map(([id, name, on]) => `<button class="chip" data-do="option" data-arg="${esc(id)}" aria-pressed="${this._wait[`${program}/${id}`] ?? on}">${esc(name)}</button>`).join("");
-    return `<div class="set"><button class="pick" data-do="open" aria-expanded="${!!this._open}">${program ? kind(program) : ""}<span>${esc(a.programs[program] ?? "Choisir un programme")}</span>${last ? `<small>${lasting(new Date(last.end) - new Date(last.at))}</small>` : ""}${CHEVRON}</button>${list}
-      ${chips && !this._open ? `<div class="chips" role="group" aria-label="Options">${chips}</div>` : ""}
-      ${this._open ? "" : `<button class="go" data-do="command" data-arg="start"${wait}>${this._busy === "start" ? "Démarrage…" : "Démarrer"}</button>`}</div>`;
+    const tile = (act, id, name, on) => `<button class="tile" data-do="${act}" data-arg="${esc(id)}" aria-pressed="${on}">${esc(name)}</button>`;
+    const row = (id, icon, name, detail) => `<button class="pick" data-do="open" data-arg="${id}" aria-expanded="${this._open === id}">${icon}<span>${esc(name)}</span><small>${esc(detail)}</small>${CHEVRON}</button>`;
+    const options = (a.options[program] ?? []).map(([id, name, on]) => [id, name, this._wait[`${program}/${id}`] ?? on]);
+    const chosen = options.filter(([, , on]) => on).map(([, name]) => name).join(", ") || "Aucune";
+    return `<div class="panel">${row("program", program ? kind(program) : "", a.programs[program] ?? "Choisir un programme", last ? lasting(new Date(last.end) - new Date(last.at)) : "")}
+      ${this._open === "program" ? `<div class="tiles">${Object.entries(a.programs).map(([p, name]) => tile("program", p, name, p === program)).join("")}</div>` : ""}
+      ${options.length ? row("options", TUNE, "Options", chosen) : ""}
+      ${options.length && this._open === "options" ? `<div class="tiles two" role="group" aria-label="Options">${options.map((o) => tile("option", ...o)).join("")}</div>` : ""}</div>
+      <button class="go" data-do="command" data-arg="start"${wait}>${this._busy === "start" ? "Démarrage…" : "Démarrer"}</button>`;
   }
 
   _program(a) { return this._wait.program ?? a.program; }

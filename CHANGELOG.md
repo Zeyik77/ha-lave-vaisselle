@@ -1,5 +1,10 @@
 # Versions
 
+## 1.1.2
+
+- Carte : options de lavage dans un dépliant, avec celles qui sont activées affichées en face.
+- « Auto 2 » devient « Auto 45-65 °C », comme les autres programmes Auto.
+
 ## 1.1.1
 
 - Carte plus compacte : programmes, options, tablettes et réglages.

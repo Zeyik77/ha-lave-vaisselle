@@ -14,6 +14,12 @@ from homeassistant.util import dt as dt_util
 from .const import CARE, DISHWASHER, KEYS, OPTIONS
 
 HOME_CONNECT = "home_connect"
+# Home Connect nomme ces programmes « Auto 1 » à « Auto 3 », l'appareil indique leur température.
+AUTO = {
+    "dishcare_dishwasher_program_auto_1": "Auto 35-45 °C",
+    "dishcare_dishwasher_program_auto_2": "Auto 45-65 °C",
+    "dishcare_dishwasher_program_auto_3": "Auto 65-75 °C",
+}
 _UNKNOWN = ("unavailable", "unknown", "")
 
 
@@ -83,7 +89,7 @@ class Appliance:
     async def async_load_names(self) -> None:
         texts = await async_get_translations(self.hass, self.hass.config.language, "entity", {HOME_CONNECT})
         prefix = f"component.{HOME_CONNECT}.entity.select.selected_program.state."
-        self.names = {k.removeprefix(prefix): v for k, v in texts.items() if k.startswith(prefix)}
+        self.names = {k.removeprefix(prefix): v for k, v in texts.items() if k.startswith(prefix)} | AUTO
         self.option_names = {
             name: texts.get(f"component.{HOME_CONNECT}.entity.switch.{name}.name", name.replace("_", " ").capitalize())
             for name in OPTIONS.values()

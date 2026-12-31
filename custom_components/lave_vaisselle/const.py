@@ -6,7 +6,7 @@ from typing import Any
 from homeassistant.const import Platform
 
 DOMAIN = "lave_vaisselle"
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 PLATFORMS = [Platform.BUTTON, Platform.NUMBER, Platform.SENSOR]
 
 CARD_FILE = "lave-vaisselle-card.js"

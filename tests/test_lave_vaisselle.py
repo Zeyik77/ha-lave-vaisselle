@@ -459,6 +459,12 @@ async def test_options_learnt_when_on(m):
         await call(m, "set_option", program=FAST, option="autre", value=True)
 
 
+async def test_auto_names(m):
+    m.set("active", "unknown", options=[ECO, f"{P}auto_2"])
+    await setup(m)
+    assert m.hass.states.get(S).attributes["programs"][f"{P}auto_2"] == "Auto 45-65 °C"
+
+
 async def test_emptied(m):
     await setup(m)
     await m.run()
