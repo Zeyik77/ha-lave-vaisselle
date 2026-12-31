@@ -1,5 +1,5 @@
 /* Carte Lave-vaisselle, servie par l'intégration lave_vaisselle. */
-const VERSION = "1.1.0";
+const VERSION = "1.1.1";
 const DOMAIN = "lave_vaisselle";
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -69,23 +69,22 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .bar{height:4px;background:var(--tint)}
 .halo{fill:none;stroke:var(--ink);stroke-opacity:.12}.far{stroke-opacity:.07}.seg{fill:none;stroke:var(--pale);stroke-width:3;stroke-opacity:.2}.seg.on{stroke-opacity:1}
 .box{fill:var(--tint);stroke:var(--pale);stroke-width:1.3}.ink{fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.drop{fill:#fff}
-.body{padding:14px 16px 16px;display:grid;gap:14px}
-.ghost,.go{min-height:48px;padding:6px 14px;border-radius:12px;background:var(--soft)}.go{background:#1976d2;color:#fff;font-weight:600}.stop{background:color-mix(in srgb,#f44336 18%,transparent)}.stop.sure{background:#d32f2f;color:#fff;font-weight:600}button:disabled{opacity:.5;cursor:default}.duo{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.body{padding:12px 14px;display:grid;gap:10px}
+.ghost,.go{min-height:40px;padding:4px 14px;border-radius:10px;background:var(--soft)}.go{background:#1976d2;color:#fff;font-weight:600}.stop{background:color-mix(in srgb,#f44336 18%,transparent)}.stop.sure{background:#d32f2f;color:#fff;font-weight:600}button:disabled{opacity:.5;cursor:default}.duo{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
 .warn{border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--moon) 20%,transparent);display:grid;gap:4px}
-.pick{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px;border-radius:12px;background:var(--soft);text-align:left}.pick svg,.tile svg{width:24px;height:24px;flex:none;color:var(--mut)}.pick span{flex:1;min-width:0;font-size:16px;font-weight:600;overflow-wrap:anywhere}.pick small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tile{display:grid;justify-items:center;align-content:center;gap:6px;min-height:84px;padding:10px 4px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.25;text-align:center;overflow-wrap:anywhere}.tile[aria-pressed=true]{background:color-mix(in srgb,#2196f3 24%,transparent);box-shadow:inset 0 0 0 2px #2196f3;font-weight:600}.tile[aria-pressed=true] svg{color:color-mix(in srgb,#2196f3 70%,var(--ink))}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:44px;padding:6px 16px;border-radius:22px;background:var(--soft)}.chip[aria-pressed=true]{background:color-mix(in srgb,#2196f3 24%,transparent);box-shadow:inset 0 0 0 2px #2196f3;font-weight:600}
-.foot{display:flex;align-items:center;min-height:44px}.foot .sum{flex:1;min-width:0}.foot>span{flex:1;color:var(--mut)}.foot h3{flex:1;margin:0;font-size:16px;font-weight:600}.gear{flex:none;width:44px;height:44px;margin-right:-10px;display:grid;place-items:center;color:var(--mut)}.gear svg{width:22px;height:22px}
+.pick{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 12px;border-radius:10px;background:var(--soft);text-align:left}.pick svg{width:20px;height:20px;flex:none;color:var(--mut)}.pick span{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}.pick small{font-size:13px;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tile{min-height:40px;padding:4px;border-radius:10px;background:var(--soft);font-size:13px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{min-height:36px;padding:4px 12px;border-radius:18px;background:var(--soft);font-size:13px}.tile[aria-pressed=true],.chip[aria-pressed=true]{background:color-mix(in srgb,#2196f3 24%,transparent);box-shadow:inset 0 0 0 1.5px #2196f3;font-weight:600}
+.foot{display:flex;align-items:center;min-height:40px}.foot .sum{flex:1;min-width:0}.foot>span{flex:1;color:var(--mut)}.foot h3{flex:1;margin:0;font-size:16px;font-weight:600}.gear{flex:none;width:40px;height:40px;margin-right:-9px;display:grid;place-items:center;color:var(--mut)}.gear svg{width:20px;height:20px}
 .ops{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:6px;margin-bottom:-6px}.note{color:var(--mut);font-size:13px;margin:0}.ops:first-child{border-top:0;padding-top:0}
 .sum{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;text-align:left}.sum b{flex:1;font-weight:600}.sum svg{width:22px;height:22px;flex:none;color:var(--mut)}[aria-expanded=true]>.chev{transform:rotate(180deg)}
-.incs{list-style:none;margin:0;padding:0}.incs li{display:flex;align-items:center;gap:12px;min-height:44px}.incs div{flex:1;min-width:0}.incs p{margin:0;font-size:13px;color:var(--mut)}.incs b{font-weight:600;font-variant-numeric:tabular-nums}
-.set{display:grid;gap:8px}.set+.set{border-top:1px solid var(--line);padding-top:14px}.set h3{margin:0;font-size:15px;font-weight:600}
+.incs{list-style:none;margin:0;padding:0}.incs li{display:flex;align-items:center;gap:12px;min-height:40px}.incs div{flex:1;min-width:0}.incs p{margin:0;font-size:13px;color:var(--mut)}.incs b{font-weight:600;font-variant-numeric:tabular-nums}
+.set{display:grid;gap:6px}.set+.set{border-top:1px solid var(--line);padding-top:10px}.set h3{margin:0;font-size:15px;font-weight:600}
 .set>label:not(.tog){display:grid;gap:4px;font-size:13px;color:var(--mut);min-width:0}
-.field{-webkit-appearance:none;appearance:none;width:100%;min-width:0;min-height:48px;padding:8px 36px 8px 12px;border:0;border-radius:12px;color:var(--ink);font:inherit;font-size:16px;text-overflow:ellipsis;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/20px}.field option{background:var(--card);color:var(--ink)}.field[type=time]{background-image:none;padding-right:12px;text-align:left}.field::-webkit-calendar-picker-indicator{display:none}.field::-webkit-date-and-time-value{text-align:left}
-.count{display:flex;align-items:center;justify-content:center;gap:16px}.count button{width:56px;height:56px;border-radius:16px;background:var(--soft);font-size:26px;line-height:1}.count output{min-width:96px;text-align:center;font-size:44px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}.mid{text-align:center}
-.step{display:flex;align-items:center;gap:4px;min-height:48px}.step span{flex:1}.step button{width:44px;height:44px;border-radius:12px;background:var(--soft);font-size:22px;line-height:1}.step output{min-width:72px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
-.tog{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}.tog span{flex:1;min-width:0;overflow-wrap:anywhere}.tog small{display:block;font-size:12px;color:var(--mut)}
-.tog input{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:48px;height:28px;margin:0;border-radius:14px;background:color-mix(in srgb,var(--ink) 22%,transparent);cursor:pointer;transition:background .2s}.tog input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .2s}.tog input:checked{background:#2196f3}.tog input:checked::after{transform:translateX(20px)}
+.field{-webkit-appearance:none;appearance:none;width:100%;min-width:0;min-height:40px;padding:4px 36px 4px 12px;border:0;border-radius:10px;color:var(--ink);font:inherit;font-size:16px;text-overflow:ellipsis;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/20px}.field option{background:var(--card);color:var(--ink)}.field[type=time]{background-image:none;padding-right:12px;text-align:left}.field::-webkit-calendar-picker-indicator{display:none}.field::-webkit-date-and-time-value{text-align:left}
+.step{display:flex;align-items:center;gap:2px;min-height:40px}.step span{flex:1}.step button{width:36px;height:36px;border-radius:10px;background:var(--soft);font-size:18px;line-height:1}.step output{min-width:56px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.tog{display:flex;align-items:center;gap:12px;min-height:40px;cursor:pointer}.tog span{flex:1;min-width:0;overflow-wrap:anywhere}.tog small{display:block;font-size:12px;color:var(--mut)}
+.tog input{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:42px;height:24px;margin:0;border-radius:12px;background:color-mix(in srgb,var(--ink) 22%,transparent);cursor:pointer;transition:background .2s}.tog input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .2s}.tog input:checked{background:#2196f3}.tog input:checked::after{transform:translateX(18px)}
 @keyframes fall{0%{transform:translateY(-3px);opacity:0}30%{opacity:1}100%{transform:translateY(5px);opacity:0}}
 .lavage .drop{animation:fall 1.5s ease-in infinite}.lavage .drop:nth-of-type(2){animation-delay:.5s}.lavage .drop:nth-of-type(3){animation-delay:1s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -303,11 +302,11 @@ class LaveVaisselleCard extends HTMLElement {
     if (stage === "termine") return `<button class="go" data-do="command" data-arg="emptied"${wait}>Vaisselle rangée</button>`;
     const program = this._program(a);
     const last = a.history.find((h) => h.program === program && h.finished);
-    const list = this._open ? `<div class="tiles">${Object.entries(a.programs).map(([p, name]) => `<button class="tile" data-do="program" data-arg="${esc(p)}" aria-pressed="${p === program}">${kind(p)}${esc(name)}</button>`).join("")}</div>` : "";
+    const list = this._open ? `<div class="tiles">${Object.entries(a.programs).map(([p, name]) => `<button class="tile" data-do="program" data-arg="${esc(p)}" aria-pressed="${p === program}">${esc(name)}</button>`).join("")}</div>` : "";
     const chips = (a.options[program] ?? []).map(([id, name, on]) => `<button class="chip" data-do="option" data-arg="${esc(id)}" aria-pressed="${this._wait[`${program}/${id}`] ?? on}">${esc(name)}</button>`).join("");
-    return `<div class="set"><button class="pick" data-do="open" aria-expanded="${!!this._open}">${program ? kind(program) : ""}<span>${esc(a.programs[program] ?? "Choisir un programme")}${last ? `<small>${lasting(new Date(last.end) - new Date(last.at))} la dernière fois</small>` : ""}</span>${CHEVRON}</button>${list}
+    return `<div class="set"><button class="pick" data-do="open" aria-expanded="${!!this._open}">${program ? kind(program) : ""}<span>${esc(a.programs[program] ?? "Choisir un programme")}</span>${last ? `<small>${lasting(new Date(last.end) - new Date(last.at))}</small>` : ""}${CHEVRON}</button>${list}
       ${chips && !this._open ? `<div class="chips" role="group" aria-label="Options">${chips}</div>` : ""}
-      <button class="go" data-do="command" data-arg="start"${wait}>${this._busy === "start" ? "Démarrage…" : "Démarrer"}</button></div>`;
+      ${this._open ? "" : `<button class="go" data-do="command" data-arg="start"${wait}>${this._busy === "start" ? "Démarrage…" : "Démarrer"}</button>`}</div>`;
   }
 
   _program(a) { return this._wait.program ?? a.program; }
@@ -321,9 +320,8 @@ class LaveVaisselleCard extends HTMLElement {
   }
 
   _tablets(a) {
-    const days = a.days_left && this._wait.stock === undefined ? `<p class="note mid">À ce rythme, encore ${a.days_left} jours environ.</p>` : "";
-    return `<div class="count"><button data-do="count" data-arg="-1" aria-label="Une tablette de moins">−</button><output>${this._stock}</output><button data-do="count" data-arg="1" aria-label="Une tablette de plus">+</button></div>${days}
-      <button class="ghost" data-do="pack">Ajouter un paquet de ${this._opt("pack")}</button>`;
+    const days = a.days_left && this._wait.stock === undefined ? `<p class="note">À ce rythme, encore ${a.days_left} jours environ.</p>` : "";
+    return `<div class="step"><span>Restantes</span><button data-do="count" data-arg="-1" aria-label="Une tablette de moins">−</button><output>${this._stock}</output><button data-do="count" data-arg="1" aria-label="Une tablette de plus">+</button></div>${days}`;
   }
 
   /* ---------- réglages ---------- */
@@ -334,7 +332,7 @@ class LaveVaisselleCard extends HTMLElement {
     const chosen = this._opt("notify");
     const phones = [...new Set([...Object.keys(this._hass.services?.notify ?? {}).filter((s) => s.startsWith("mobile_app_")).map((s) => `notify.${s}`), ...chosen])].sort();
     const label = (p) => { const s = p.replace(/^notify\.(mobile_app_)?/, "").replaceAll("_", " "); return s.replace(/^iphone/i, "iPhone").replace(/^ipad/i, "iPad").replace(/ (\p{L})/gu, (m) => m.toUpperCase()).replace(/^\p{Ll}(?!P(?:hone|ad))/u, (m) => m.toUpperCase()); };
-    return `<div class="set"><h3>Tablettes</h3>${this._tablets(a)}${step("pack", "Tablettes par paquet", 1)}${step("low_first", "Prévenir à", 1, "Jamais")}${step("low_second", "Puis à", 1, "Jamais")}</div>
+    return `<div class="set"><h3>Tablettes</h3>${this._tablets(a)}${step("pack", "Par paquet", 1)}${step("low_first", "Prévenir à", 1, "Jamais")}${step("low_second", "Puis à", 1, "Jamais")}<button class="ghost" data-do="pack">Ajouter un paquet de ${this._opt("pack")}</button></div>
       <div class="set"><h3>Notifications</h3>
       ${option("finished", "Programme terminé")}
       ${option("reminder", "Rappel du soir", "S'il ne tourne pas, avec un bouton pour le démarrer")}

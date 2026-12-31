@@ -1,5 +1,9 @@
 # Versions
 
+## 1.1.1
+
+- Carte plus compacte : programmes, options, tablettes et réglages.
+
 ## 1.1.0
 
 - Options de lavage (demi-charge, zone intensive, extra sec…), retenues pour chaque programme et envoyées au démarrage.
